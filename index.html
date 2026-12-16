@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f7f5,#0d1311);--card:light-dark(#fff,#17211d);--ink:light-dark(#17231e,#e9f0ec);--mute:light-dark(#62706a,#9db0a7);--line:light-dark(#e2e9e5,#26332d);--g:light-dark(#11845b,#3ccf8e);--gs:light-dark(#e3f6ec,#12301f);--r:light-dark(#d93a30,#ff7b70);--rs:light-dark(#fde9e7,#341613);--y:light-dark(#e8a100,#ffc93d);--ys:light-dark(#fff5d4,#2e2610);--p:light-dark(#7a4fe0,#b598ff);--ps:light-dark(#efe9fd,#241b3b);--b:light-dark(#1f6fe0,#7fb1ff);--bs:light-dark(#e6effd,#152238);--o:light-dark(#ff7a1a,#ffa05c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=warm]{color-scheme:light;--bg:#f3ead6;--card:#fbf4e4;--ink:#3a2e1d;--mute:#7b6a50;--line:#e4d7bb;--gs:#e6edcf;--rs:#f7dfd2;--ys:#f6e8bd;--ps:#ece0e8;--bs:#e5e3d3}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -231,6 +231,7 @@ const I={
  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>',
  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
  auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',
+ warm:'<svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round"><path d="M5 17a7 7 0 0 1 14 0"/><path d="M2 21h20M12 4v3M4.6 9.6l2 2M19.4 9.6l-2 2"/></svg>',
  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>',
  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>'
@@ -288,8 +289,9 @@ function record(id,sel){
 const mistakes=(sc)=>BANK.filter(q=>S.att[q.id]&&S.att[q.id].mis&&(!sc||sc==="all"||chOf(q)===sc)).sort((x,y)=>S.att[y.id].wt-S.att[x.id].wt);
 
 const phoneDark=()=>!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
-function applyTheme(){const r=document.documentElement;let t=S.theme;if(t!=="dark"&&t!=="light"){try{t=localStorage.getItem("pq-theme")||"auto"}catch(e){t="auto"}}
+function applyTheme(){const r=document.documentElement;let t=S.theme;if(t!=="dark"&&t!=="light"&&t!=="warm"){try{t=localStorage.getItem("pq-theme")||"auto"}catch(e){t="auto"}}
  if(t==="auto")r.removeAttribute("data-theme");else{r.setAttribute("data-theme",t);try{localStorage.setItem("pq-theme",t)}catch(e){}}}
+const curTheme=()=>document.documentElement.getAttribute("data-theme")||(phoneDark()?"dark":"light");
 const isDark=()=>{const t=document.documentElement.getAttribute("data-theme");return t?t==="dark":phoneDark()};
 applyTheme();
 /* ======== UI helpers ======== */
@@ -313,9 +315,9 @@ function render(){window.scrollTo(0,0);stopTimer();if(CLOUD&&!ME)return;if(S.vie
 window.addEventListener("popstate",()=>{if(CLOUD&&!ME)return;if(S.cur&&S.cur.kind==="test"){history.pushState({},"");return}if(S.cur){S.paused=S.cur;S.cur=null}S.view="home";save();render()});
 
 /* ======== HOME ======== */
-function topBar(){return `<div class="top"><span class="pill" title="Day streak" style="color:var(--o)">${I.fire}${dayStreak()}</span><span class="pill" title="XP" style="color:var(--y)">${I.bolt}${S.xp} XP</span><span class="sp"></span><button class="icbtn" id="thm" aria-label="${isDark()?"Switch to light mode":"Switch to dark mode"}">${isDark()?I.moon:I.sun}</button><button class="icbtn" id="snd" aria-label="${S.sound?"Turn sound off":"Turn sound on"}">${S.sound?I.son:I.soff}</button>${CLOUD&&ME&&ME.email===ADMIN?`<button class="icbtn adm" id="adm" aria-label="Admin">${I.shield}</button>`:""}${CLOUD&&ME?`<button class="avbtn" id="acc" aria-label="Your profile">${avatar("icbtn")}</button>`:""}</div>`}
+function topBar(){return `<div class="top"><span class="pill" title="Day streak" style="color:var(--o)">${I.fire}${dayStreak()}</span><span class="pill" title="XP" style="color:var(--y)">${I.bolt}${S.xp} XP</span><span class="sp"></span><button class="icbtn" id="thm" aria-label="Theme: ${({light:"light",warm:"warm reading",dark:"dark"})[curTheme()]} mode. Tap to change">${({light:I.sun,warm:I.warm,dark:I.moon})[curTheme()]}</button><button class="icbtn" id="snd" aria-label="${S.sound?"Turn sound off":"Turn sound on"}">${S.sound?I.son:I.soff}</button>${CLOUD&&ME&&ME.email===ADMIN?`<button class="icbtn adm" id="adm" aria-label="Admin">${I.shield}</button>`:""}${CLOUD&&ME?`<button class="avbtn" id="acc" aria-label="Your profile">${avatar("icbtn")}</button>`:""}</div>`}
 function bindTop(again){
- $("#thm").onclick=()=>{S.theme=isDark()?"light":"dark";applyTheme();save();SND.tap();toast(S.theme==="dark"?I.moon:I.sun,S.theme==="dark"?"Dark mode":"Light mode");again()};
+ $("#thm").onclick=()=>{S.theme=({light:"warm",warm:"dark",dark:"light"})[curTheme()];applyTheme();save();SND.tap();toast(({light:I.sun,warm:I.warm,dark:I.moon})[S.theme],({light:"Light mode",warm:"Warm reading mode",dark:"Dark mode"})[S.theme]);again()};
  $("#snd").onclick=()=>{S.sound=!S.sound;save();if(S.sound)SND.tap();again()};
 }
 function chStats(id){const qs=BANK.filter(q=>chOf(q)===id),done=qs.filter(q=>S.att[q.id]).length,ok=qs.filter(q=>S.att[q.id]&&S.att[q.id].ok).length;return{n:qs.length,done,ok,pct:qs.length?Math.round(done/qs.length*100):0}}
