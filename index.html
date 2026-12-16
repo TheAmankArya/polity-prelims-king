@@ -295,7 +295,7 @@ const curTheme=()=>document.documentElement.getAttribute("data-theme")||(phoneDa
 const isDark=()=>{const t=document.documentElement.getAttribute("data-theme");return t?t==="dark":phoneDark()};
 applyTheme();
 /* ======== UI helpers ======== */
-function toast(icon,t){document.querySelectorAll(".toast").forEach(e=>e.remove());const d=document.createElement("div");d.className="toast";d.innerHTML=`<span style="width:20px;height:20px;display:inline-grid;color:var(--y)">${icon}</span>${esc(t)}`;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function toast(icon,t){document.querySelectorAll(".toast").forEach(e=>e.remove());const d=document.createElement("div");d.className="toast";d.innerHTML=`<span style="width:20px;height:20px;display:inline-grid;color:var(--y)">${icon}</span>${esc(t)}`;document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
 function popup(icon,title,html,btn,cb,btn2,cb2){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="in" role="dialog" aria-modal="true"><div class="art">${icon}</div><h2>${esc(title)}</h2><p>${html}</p><button class="btn" id="m1">${esc(btn)}</button>${btn2?`<button class="btn sec" id="m2" style="margin-top:10px">${esc(btn2)}</button>`:""}</div>`;document.body.appendChild(m);m.querySelector("#m1").onclick=()=>{m.remove();cb&&cb()};if(btn2)m.querySelector("#m2").onclick=()=>{m.remove();cb2&&cb2()};}
 function srcTags(q){
  const s=setOf(q);
