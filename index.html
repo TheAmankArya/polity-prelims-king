@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Parliament Quiz</title>
+<title>Polity Quiz</title>
 <meta name="claude:search" content="A friendly, game-like quiz app for revising the Parliament chapter of Indian Polity. It has past UPSC, BPSC and state PSC exam questions, expected questions and current-affairs questions, with practice mode, timed tests, a mistakes list, jump-to-question numbers, XP points, levels, streaks, badges, sounds and confetti. Progress is saved so you continue where you left off. Bright, rounded mobile app look, like a language-learning game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -161,6 +161,18 @@ details summary{cursor:pointer;font-weight:900;color:var(--b);min-height:40px;di
 .xpfly{position:fixed;z-index:65;font-weight:900;color:var(--y);font-size:22px;pointer-events:none;animation:fly 1s forwards;text-shadow:0 1px 0 #0003}
 @keyframes fly{from{transform:translateY(0);opacity:1}to{transform:translateY(-60px);opacity:0}}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:80}
+.gate{text-align:center;padding:40px 6px 20px;max-width:420px;margin:0 auto}
+.gate .logo{width:72px;height:72px;margin:0 auto 14px;border-radius:22px;background:var(--g);color:#fff;display:grid;place-items:center}.gate .logo svg{width:40px;height:40px}
+.gate h2{font-size:22px;font-weight:900;margin:10px 0}.gate .btn{margin-top:14px}
+.gnote{color:var(--mute);font-weight:700;font-size:15px;line-height:1.5}.gerr{color:var(--r);font-weight:700;font-size:14px;min-height:1em}
+.wait{width:56px;height:56px;margin:18px auto 0;color:var(--o);animation:spin 3s linear infinite}.wait svg{width:56px;height:56px}@keyframes spin{to{transform:rotate(360deg)}}
+.acct{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:12px;text-align:left}
+.acct>div{flex:1;min-width:0}.acct b{display:block;font-weight:900;overflow:hidden;text-overflow:ellipsis}.acct small{display:block;color:var(--mute);font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.acct .btn{width:auto;min-height:42px;font-size:15px;padding:0 14px}.sync{color:var(--g)!important;display:flex!important;align-items:center;gap:4px}.sync svg{width:14px;height:14px}
+.urow{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.urow>div:first-child{flex:1;min-width:0}.urow b{display:block;font-weight:900;overflow:hidden;text-overflow:ellipsis}.urow small{display:block;color:var(--mute);font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.ubtns{display:flex;flex-direction:column;gap:6px}.ubtns .btn{width:auto;min-height:38px;font-size:14px;padding:0 12px;border-bottom-width:3px}
+.admbtn{margin-top:14px}
 </style>
 
 <div class="wrap" id="app"><p style="color:var(--mute);font-weight:700">Loading…</p></div>
@@ -192,11 +204,14 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const mmss=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
 
+const CLOUD=/github\.io$/.test(location.hostname)||/[?&]cloud=1/.test(location.search);
+const ADMIN="amankarya59@gmail.com";
+let ME=null,LKEY=KEY;
 /* ======== saved state ======== */
 const blank=()=>({att:{},xp:0,days:{},badges:{},tests:[],fixed:0,best:0,sound:true,theme:"auto",scope:"parliament",view:"home",cur:null,set:"pyq",exam:"all",tset:"pyq",tn:25,neg:true});
 let S=blank();
-try{const r=localStorage.getItem(KEY);if(r)S={...blank(),...JSON.parse(r)}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+if(!CLOUD)try{const r=localStorage.getItem(KEY);if(r)S={...blank(),...JSON.parse(r)}}catch(e){}
+const save=()=>{if(CLOUD&&!ME)return;S._t=Date.now();try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}cloudSave()};
 
 /* ======== icons ======== */
 const I={
@@ -288,10 +303,10 @@ function srcTags(q){
 }
 function whyBlock(q){return `<div class="why">${esc(q.ex)}</div>${q.up?`<div class="chg"><b>Now changed:</b> ${esc(q.up)}</div>`:""}${noteTopic(q)?`<div class="where">Read more: ${esc(chName(chOf(q)))} notes, Topic ${noteTopic(q)}</div>`:""}`}
 function show(v){S.view=v;save();history.pushState({v},"");render()}
-function render(){window.scrollTo(0,0);stopTimer();
+function render(){window.scrollTo(0,0);stopTimer();if(CLOUD&&!ME)return;if(S.view!=="admin"&&admUnsub){admUnsub();admUnsub=null}
  if(S.cur){S.cur.kind==="test"?TestQ():PracticeQ();return}
- ({home:Home,chapter:ChapterHome,practice:PracticeSetup,test:TestSetup,mistakes:Mistakes,result:Result}[S.view]||Home)()}
-window.addEventListener("popstate",()=>{if(S.cur&&S.cur.kind==="test"){history.pushState({},"");return}if(S.cur){S.paused=S.cur;S.cur=null}S.view="home";save();render()});
+ ({home:Home,chapter:ChapterHome,practice:PracticeSetup,test:TestSetup,mistakes:Mistakes,result:Result,admin:Admin}[S.view]||Home)()}
+window.addEventListener("popstate",()=>{if(CLOUD&&!ME)return;if(S.cur&&S.cur.kind==="test"){history.pushState({},"");return}if(S.cur){S.paused=S.cur;S.cur=null}S.view="home";save();render()});
 
 /* ======== HOME ======== */
 function topBar(){return `<div class="top"><span class="pill" title="Day streak" style="color:var(--o)">${I.fire}${dayStreak()}</span><span class="pill" title="XP" style="color:var(--y)">${I.bolt}${S.xp} XP</span><span class="sp"></span><button class="icbtn" id="thm" aria-label="Theme: ${S.theme==="auto"?"same as phone":S.theme}">${S.theme==="dark"?I.moon:S.theme==="light"?I.sun:I.auto}</button><button class="icbtn" id="snd" aria-label="${S.sound?"Turn sound off":"Turn sound on"}">${S.sound?I.son:I.soff}</button></div>`}
@@ -312,13 +327,14 @@ function Home(){
  h+=`<div class="chap soon"><span class="ic">${I.lock}</span><span style="flex:1"><b>Coming next</b><small>${SOON.map(esc).join(" · ")}</small></span></div>`;
  h+=`<div class="lbl">Your badges</div><div class="badges">${BADGES.map(([id,n,d])=>`<div class="bdg${S.badges[id]?" on":""}" title="${esc(d)}"><i>${I.star}</i>${esc(n)}</div>`).join("")}</div>
  <div class="duo" style="margin-top:20px"><button class="btn sec" id="bkp" style="font-size:16px">Backup progress</button><button class="btn sec" id="rst" style="font-size:16px">Restore</button></div>
+ ${CLOUD&&ME&&ME.email===ADMIN?`<button class="big admbtn" id="adm"><span class="ic" style="background:var(--o)">${I.lock}</span><span><b>Admin</b><span class="t">Approve who can open the quiz</span></span></button>`:""}${acctHTML()}
  <p class="foot-note">${BANK.length} questions · ${Object.keys(S.att).length} answered so far<br><button class="link" id="reset">Reset progress</button></p>`;
  $("#app").innerHTML=h;bindTop(Home);
  document.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{SND.tap();S.scope=b.dataset.ch;show("chapter")});
  $("#mix").onclick=()=>{SND.tap();S.scope="all";show("test")};
  $("#allm").onclick=()=>{SND.tap();S.scope="all";show("mistakes")};
  if($("#resume"))$("#resume").onclick=()=>{S.cur=S.paused;S.paused=null;save();history.pushState({},"");render()};
- $("#bkp").onclick=backup;$("#rst").onclick=restore;
+ $("#bkp").onclick=backup;$("#rst").onclick=restore;bindAcct();
  $("#reset").onclick=()=>popup(I.redo,"Reset everything?","All your answers, XP, badges and mistakes will be deleted.","Keep my progress",null,"Yes, reset",()=>{const snd=S.sound,th=S.theme;S=blank();S.sound=snd;S.theme=th;save();render()});
 }
 function ChapterHome(){
@@ -501,7 +517,113 @@ function Mistakes(){
 document.addEventListener("keydown",e=>{if(!S.cur||document.querySelector(".modal"))return;const k=e.key.toLowerCase();const j="12345".indexOf(k)>=0?+k-1:L.indexOf(k);if(j>=0&&k.length===1){const b=document.querySelector(`.opt[data-o="${j}"]`);if(b&&!b.disabled)b.click()}if(e.key==="ArrowRight")$("#nx")?.click();if(e.key==="ArrowLeft"){const b=$("#pv");if(b&&!b.disabled)b.click()}});
 
 /* ======== start ======== */
-history.replaceState({},"");render();
+/* ======== login + cloud save (only on the GitHub site) ======== */
+const FBV="10.14.1";
+const FBCFG={apiKey:"AIzaSyDuq38BhzGsegYwt74tcI3NJ0WS3ulAUqA",authDomain:"polity-prelims-king.firebaseapp.com",projectId:"polity-prelims-king",storageBucket:"polity-prelims-king.firebasestorage.app",messagingSenderId:"934979804889",appId:"1:934979804889:web:bb61b0349995192400a8c8"};
+let auth=null,db=null,unsubMe=null,admUnsub=null,pushT=null,lastD="",syncState="";
+function loadJS(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.appendChild(s)})}
+async function fbInit(){
+ if(!window.firebase){const b=`https://www.gstatic.com/firebasejs/${FBV}/`;await loadJS(b+"firebase-app-compat.js");await Promise.all([loadJS(b+"firebase-auth-compat.js"),loadJS(b+"firebase-firestore-compat.js")])}
+ if(!firebase.apps.length)firebase.initializeApp(FBCFG);auth=firebase.auth();db=firebase.firestore();
+}
+function gate(inner){$("#app").innerHTML=`<div class="gate"><div class="logo">${I.book}</div><h1>Polity Quiz</h1>${inner}</div>`}
+function SignIn(msg){
+ gate(`<p class="sub">Ghatnachakra PYQs · UPSC &amp; BPSC</p><button class="btn" id="gin">Continue with Google</button><p class="gnote">Your progress is saved to your Google account, so it stays safe and works on any phone or laptop.</p><p id="gerr" class="gerr">${msg?esc(msg):""}</p>`);
+ $("#gin").onclick=()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});$("#gerr").textContent="";
+  auth.signInWithPopup(p).catch(e=>{const c=e&&e.code||"";
+   if(c==="auth/popup-blocked"||c==="auth/operation-not-supported-in-this-environment")return auth.signInWithRedirect(p);
+   if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;
+   $("#gerr").textContent=c==="auth/unauthorized-domain"?"This site's address isn't allowed in Firebase yet (Authentication → Settings → Authorized domains).":c==="auth/network-request-failed"?"No internet. Check your connection and try again.":"Sign-in didn't work ("+c+"). Try again."})};
+}
+function Waiting(u){
+ gate(`<div class="wait">${I.clock}</div><h2>Waiting for approval</h2><p class="gnote">Your request has been sent. Ask the person who shared this quiz to approve:<br><b>${esc(u.email)}</b></p><p class="gnote">This page opens by itself once you're approved.</p><button class="btn sec" id="gout">Sign out</button>`);
+ $("#gout").onclick=signOut;
+}
+function Blocked(u){
+ gate(`<h2>No access</h2><p class="gnote">Access for <b>${esc(u.email)}</b> has been turned off. Ask the person who shared this quiz.</p><button class="btn sec" id="gout">Sign out</button>`);
+ $("#gout").onclick=signOut;
+}
+function Offline(){gate(`<h2>Can't connect</h2><p class="gnote">Check your internet, then try again.</p><button class="btn" id="grt">Try again</button>`);$("#grt").onclick=()=>location.reload()}
+async function boot(){
+ if(!CLOUD){history.replaceState({},"");render();return}
+ gate(`<p class="sub">Connecting…</p>`);
+ try{await fbInit()}catch(e){return Offline()}
+ auth.getRedirectResult().catch(e=>{if(e&&e.code)SignIn("Sign-in didn't work ("+e.code+"). Try again.")});
+ auth.onAuthStateChanged(u=>{
+  if(unsubMe){unsubMe();unsubMe=null}
+  if(!u){stopApp();return SignIn()}
+  afterLogin(u).catch(e=>{console.error(e);gate(`<h2>Something went wrong</h2><p class="gnote">${esc(e&&e.message||e)}</p><button class="btn" id="grt">Try again</button><button class="btn sec" id="gout" style="margin-top:10px">Sign out</button>`);$("#grt").onclick=()=>location.reload();$("#gout").onclick=signOut});
+ });
+}
+async function afterLogin(u){
+ gate(`<p class="sub">Signing in…</p>`);
+ const adm=u.email===ADMIN,ref=db.collection("users").doc(u.uid);
+ const snap=await ref.get();
+ if(!snap.exists)await ref.set({email:u.email||"",name:u.displayName||"",status:adm?"approved":"pending",asked:Date.now()});
+ else if(adm&&snap.data().status!=="approved")await ref.update({status:"approved"});
+ unsubMe=ref.onSnapshot(s=>{const st=(s.data()||{}).status;
+  if(st==="approved"){if(!ME)startApp(u).catch(e=>{console.error(e);Offline()})}
+  else{stopApp();st==="blocked"?Blocked(u):Waiting(u)}
+ },e=>{console.error(e);Offline()});
+}
+async function startApp(u){
+ ME=u;gate(`<p class="sub">Loading your progress…</p>`);
+ const ukey="pq-u-"+u.uid,rd=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
+ const local=rd(ukey),old=rd(KEY);let cloud=null,cloudOk=true;
+ try{const ps=await db.collection("progress").doc(u.uid).get();if(ps.exists)cloud=JSON.parse(ps.data().d)}catch(e){cloudOk=false}
+ let pick=cloud;
+ if(local&&(!pick||(local._t||0)>(pick._t||0)))pick=local;
+ if(old&&old.att&&(!pick||(old.xp||0)>(pick.xp||0)))pick=old;
+ S={...blank(),...(pick||{})};S.cur=S.cur||null;
+ if(old){try{localStorage.removeItem(KEY)}catch(e){}}
+ LKEY=ukey;try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}
+ if(cloudOk&&pick!==cloud)cloudSave(true);else lastD=JSON.stringify(S);
+ syncState=cloudOk?"ok":"off";
+ applyTheme();history.replaceState({},"");render();
+}
+function stopApp(){if(admUnsub){admUnsub();admUnsub=null}if(!ME)return;stopTimer();ME=null;S=blank();LKEY=KEY}
+function cloudSave(now){if(!CLOUD||!ME||!db)return;clearTimeout(pushT);pushT=setTimeout(push,now?0:1500)}
+async function push(){pushT=null;if(!ME)return;const d=JSON.stringify(S);if(d===lastD)return;
+ try{await db.collection("progress").doc(ME.uid).set({d,xp:S.xp,n:Object.keys(S.att).length,at:Date.now(),email:ME.email||""});lastD=d;syncState="ok"}
+ catch(e){console.error(e);syncState="err"}
+ const el=$("#sync");if(el)el.innerHTML=syncText()}
+function flush(){if(pushT){clearTimeout(pushT);push()}}
+async function pullNewer(){if(!ME||pushT)return;
+ try{const ps=await db.collection("progress").doc(ME.uid).get();if(!ps.exists)return;const c=JSON.parse(ps.data().d);
+  if((c._t||0)>(S._t||0)&&!(S.cur&&S.cur.kind==="test")){S={...blank(),...c};lastD=ps.data().d;try{localStorage.setItem(LKEY,lastD)}catch(e){}applyTheme();render();toast(I.check,"Synced from your other device")}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!CLOUD)return;if(document.hidden)flush();else pullNewer()});
+window.addEventListener("pagehide",()=>{if(CLOUD)flush()});
+async function signOut(){flush();const k=LKEY;stopApp();try{if(k!==KEY)localStorage.removeItem(k)}catch(e){}try{await auth.signOut()}catch(e){}}
+function syncText(){return syncState==="ok"?`${I.check} Saved to your account`:syncState==="err"?"Not saved yet. Check internet.":"Offline: will save when back online"}
+function acctHTML(){if(!CLOUD||!ME)return"";
+ return `<div class="acct"><div><b>${esc(ME.displayName||ME.email)}</b><small>${esc(ME.email||"")}</small><small id="sync" class="sync">${syncText()}</small></div><button class="btn sec" id="sout">Sign out</button></div>`}
+function bindAcct(){
+ if($("#sout"))$("#sout").onclick=()=>popup(I.x,"Sign out?","Your progress is saved in your account. Sign in again with Google to continue.","Stay signed in",null,"Sign out",signOut);
+ if($("#adm"))$("#adm").onclick=()=>{SND.tap();show("admin")};
+}
+
+/* ======== ADMIN ======== */
+function Admin(){
+ if(!ME||ME.email!==ADMIN){S.view="home";return Home()}
+ $("#app").innerHTML=`<div class="top"><button class="icbtn" id="bk" aria-label="Back">${I.back}</button><h1 style="margin:0;font-size:24px">Admin</h1></div><p class="sub">Approve who can open the quiz.</p><div id="alist"><p class="sub">Loading…</p></div>
+ <div class="lbl">Quiz link to share</div><div class="acct"><div><small style="word-break:break-all">${esc(location.origin+location.pathname)}</small></div><button class="btn sec" id="cpl">Copy</button></div>`;
+ $("#bk").onclick=()=>show("home");
+ $("#cpl").onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname);toast(I.check,"Link copied")}catch(e){toast(I.x,"Couldn't copy")}};
+ if(admUnsub)admUnsub();
+ admUnsub=db.collection("users").onSnapshot(qs=>{
+  const L2=[];qs.forEach(d=>L2.push({id:d.id,...d.data()}));
+  const ord={pending:0,approved:1,blocked:2};L2.sort((a,b)=>(ord[a.status]??3)-(ord[b.status]??3)||(b.asked||0)-(a.asked||0));
+  const grp=(st,t)=>{const g=L2.filter(x=>x.status===st);if(!g.length)return"";
+   return `<div class="lbl">${t} (${g.length})</div>`+g.map(x=>`<div class="urow"><div><b>${esc(x.name||x.email)}</b><small>${esc(x.email)}</small><small>${x.asked?"Asked "+new Date(x.asked).toLocaleDateString("en-IN",{day:"numeric",month:"short"}):""}</small></div><div class="ubtns">${
+    x.email===ADMIN?`<span class="tg">You</span>`:st==="pending"?`<button class="btn" data-ok="${x.id}">Approve</button><button class="btn sec" data-no="${x.id}">Remove</button>`:st==="approved"?`<button class="btn sec" data-no="${x.id}">Remove</button>`:`<button class="btn" data-ok="${x.id}">Allow</button>`}</div></div>`).join("")};
+  const box=$("#alist");if(!box)return;
+  box.innerHTML=(L2.some(x=>x.status==="pending")?"":`<div class="empty" style="padding:14px">${I.check}<b>No one waiting</b>When someone signs in on the quiz link, they'll show up here.</div>`)+grp("pending","Waiting")+grp("approved","Approved")+grp("blocked","Removed");
+  box.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{SND.tap();db.collection("users").doc(b.dataset.ok).update({status:"approved"}).then(()=>toast(I.check,"Approved")).catch(e=>toast(I.x,"Didn't work: "+e.code))});
+  box.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>popup(I.x,"Remove access?","They won't be able to open the quiz until you allow them again. Their progress is kept.","Cancel",null,"Remove",()=>db.collection("users").doc(b.dataset.no).update({status:"blocked"}).then(()=>toast(I.check,"Removed")).catch(e=>toast(I.x,"Didn't work: "+e.code))));
+ },e=>{const box=$("#alist");if(box)box.innerHTML=`<p class="gerr">Couldn't load the list (${esc(e.code||e.message)}). Check the Firestore rules.</p>`});
+}
+
+boot();
 }
 </script>
 </body>
