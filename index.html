@@ -172,7 +172,7 @@ details summary{cursor:pointer;font-weight:900;color:var(--b);min-height:40px;di
 .urow{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
 .urow>div:first-child{flex:1;min-width:0}.urow b{display:block;font-weight:900;overflow:hidden;text-overflow:ellipsis}.urow small{display:block;color:var(--mute);font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis}
 .ubtns{display:flex;flex-direction:column;gap:6px}.ubtns .btn{width:auto;min-height:38px;font-size:14px;padding:0 12px;border-bottom-width:3px}
-.top{gap:8px}.top .pill{white-space:nowrap}.top .icbtn{width:42px;height:42px;flex:none}.icbtn.av{background:var(--b);color:#fff;border-color:transparent;font-weight:900;font-size:19px;border-radius:50%}.icbtn.adm{color:var(--o)}.icbtn.adm svg{width:24px;height:24px}
+.top{gap:8px}.top .pill{white-space:nowrap}.top .icbtn{width:42px;height:42px;flex:none}.avbtn{padding:0;flex:none;border-radius:50%}.icbtn.av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.icbtn.av{overflow:hidden;padding:0;background:var(--b);color:#fff;border-color:transparent;font-weight:900;font-size:19px;border-radius:50%}.icbtn.adm{color:var(--o)}.icbtn.adm svg{width:24px;height:24px}
 </style>
 
 <div class="wrap" id="app"><p style="color:var(--mute);font-weight:700">Loading…</p></div>
@@ -310,7 +310,7 @@ function render(){window.scrollTo(0,0);stopTimer();if(CLOUD&&!ME)return;if(S.vie
 window.addEventListener("popstate",()=>{if(CLOUD&&!ME)return;if(S.cur&&S.cur.kind==="test"){history.pushState({},"");return}if(S.cur){S.paused=S.cur;S.cur=null}S.view="home";save();render()});
 
 /* ======== HOME ======== */
-function topBar(){return `<div class="top"><span class="pill" title="Day streak" style="color:var(--o)">${I.fire}${dayStreak()}</span><span class="pill" title="XP" style="color:var(--y)">${I.bolt}${S.xp} XP</span><span class="sp"></span><button class="icbtn" id="thm" aria-label="Theme: ${S.theme==="auto"?"same as phone":S.theme}">${S.theme==="dark"?I.moon:S.theme==="light"?I.sun:I.auto}</button>${CLOUD&&ME&&ME.email===ADMIN?`<button class="icbtn adm" id="adm" aria-label="Admin">${I.shield}</button>`:""}${CLOUD&&ME?`<button class="icbtn av" id="acc" aria-label="Account">${esc((ME.displayName||ME.email||"?").trim()[0].toUpperCase())}</button>`:""}<button class="icbtn" id="snd" aria-label="${S.sound?"Turn sound off":"Turn sound on"}">${S.sound?I.son:I.soff}</button></div>`}
+function topBar(){return `<div class="top"><span class="pill" title="Day streak" style="color:var(--o)">${I.fire}${dayStreak()}</span><span class="pill" title="XP" style="color:var(--y)">${I.bolt}${S.xp} XP</span><span class="sp"></span><button class="icbtn" id="thm" aria-label="Theme: ${S.theme==="auto"?"same as phone":S.theme}">${S.theme==="dark"?I.moon:S.theme==="light"?I.sun:I.auto}</button><button class="icbtn" id="snd" aria-label="${S.sound?"Turn sound off":"Turn sound on"}">${S.sound?I.son:I.soff}</button>${CLOUD&&ME&&ME.email===ADMIN?`<button class="icbtn adm" id="adm" aria-label="Admin">${I.shield}</button>`:""}${CLOUD&&ME?`<button class="avbtn" id="acc" aria-label="Your profile">${avatar("icbtn")}</button>`:""}</div>`}
 function bindTop(again){
  $("#thm").onclick=()=>{S.theme=S.theme==="auto"?"dark":S.theme==="dark"?"light":"auto";applyTheme();save();SND.tap();toast(S.theme==="dark"?I.moon:S.theme==="light"?I.sun:I.auto,S.theme==="dark"?"Dark mode":S.theme==="light"?"Light mode":"Same as your phone");again()};
  $("#snd").onclick=()=>{S.sound=!S.sound;save();if(S.sound)SND.tap();again()};
@@ -319,7 +319,7 @@ function chStats(id){const qs=BANK.filter(q=>chOf(q)===id),done=qs.filter(q=>S.a
 function Home(){
  const lv=level(S.xp),into=S.xp%200,td=S.days[today()]||0,mc=mistakes("all").length;
  const C=2*Math.PI*26,gp=Math.min(1,td/GOAL);
- let h=topBar()+`<h1>Polity Quiz</h1><p class="sub">Level ${lv} · ${rank(lv)} <span style="font-weight:600">(${200-into} XP to next level)</span></p>`;
+ let h=topBar()+`<h1>${CLOUD&&firstName()?"Hi, "+esc(firstName()):"Polity Quiz"}</h1><p class="sub">Level ${lv} · ${rank(lv)} <span style="font-weight:600">(${200-into} XP to next level)</span></p>`;
  if(S.paused){const c=S.paused;h+=`<button class="big cont" id="resume"><span class="ic">${I.play}</span><span><b>Continue where you left</b><span class="t">${esc(c.title)} · Question ${c.i+1} of ${c.ids.length}</span></span></button>`}
  h+=`<div class="goal"><svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--o)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C*gp} ${C}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="900" fill="currentColor" font-family="Nunito">${td}</text></svg><div><b style="font-size:17px;font-weight:900">Today's goal: ${GOAL} questions</b><div style="color:var(--mute);font-weight:700;font-size:15px">${td>=GOAL?"Done! Extra questions give bonus XP.":`${GOAL-td} more to keep your streak growing`}</div></div></div>
  <div class="duo"><button class="tile" id="mix"><span class="ic" style="background:var(--b)">${I.clock}</span><b>Mixed test</b><span>All chapters</span></button><button class="tile" id="allm"><span class="ic" style="background:var(--r)">${I.redo}</span><b>All mistakes</b><span>${mc?mc+" to fix":"None yet"}</span></button></div>
@@ -327,14 +327,14 @@ function Home(){
  CHAPTERS.forEach(c=>{const st=chStats(c.id);h+=`<button class="chap" data-ch="${c.id}"><span class="ic">${I.book}</span><span style="flex:1"><b>${esc(c.name)}</b><small>${esc(c.note)} · ${st.n} questions</small><div class="bar"><i style="width:${st.pct}%"></i></div></span><span class="pct">${st.pct}%</span></button>`});
  h+=`<div class="chap soon"><span class="ic">${I.lock}</span><span style="flex:1"><b>Coming next</b><small>${SOON.map(esc).join(" · ")}</small></span></div>`;
  h+=`<div class="lbl">Your badges</div><div class="badges">${BADGES.map(([id,n,d])=>`<div class="bdg${S.badges[id]?" on":""}" title="${esc(d)}"><i>${I.star}</i>${esc(n)}</div>`).join("")}</div>
- <div class="duo" style="margin-top:20px"><button class="btn sec" id="bkp" style="font-size:16px">Backup progress</button><button class="btn sec" id="rst" style="font-size:16px">Restore</button></div>
+ ${CLOUD?"":`<div class="duo" style="margin-top:20px"><button class="btn sec" id="bkp" style="font-size:16px">Backup progress</button><button class="btn sec" id="rst" style="font-size:16px">Restore</button></div>`}
   <p class="foot-note">${BANK.length} questions · ${Object.keys(S.att).length} answered so far<br><button class="link" id="reset">Reset progress</button></p>`;
  $("#app").innerHTML=h;bindTop(Home);
  document.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{SND.tap();S.scope=b.dataset.ch;show("chapter")});
  $("#mix").onclick=()=>{SND.tap();S.scope="all";show("test")};
  $("#allm").onclick=()=>{SND.tap();S.scope="all";show("mistakes")};
  if($("#resume"))$("#resume").onclick=()=>{S.cur=S.paused;S.paused=null;save();history.pushState({},"");render()};
- $("#bkp").onclick=backup;$("#rst").onclick=restore;bindAcct();
+ if($("#bkp")){$("#bkp").onclick=backup;$("#rst").onclick=restore}bindAcct();
  $("#reset").onclick=()=>popup(I.redo,"Reset everything?","All your answers, XP, badges and mistakes will be deleted.","Keep my progress",null,"Yes, reset",()=>{const snd=S.sound,th=S.theme;S=blank();S.sound=snd;S.theme=th;save();render()});
 }
 function ChapterHome(){
@@ -597,8 +597,11 @@ async function signOut(){flush();const k=LKEY;stopApp();try{if(k!==KEY)localStor
 function syncText(){return syncState==="ok"?`${I.check} Saved to your account`:syncState==="err"?"Not saved yet. Check internet.":"Offline: will save when back online"}
 function acctHTML(){if(!CLOUD||!ME)return"";
  return `<div class="acct"><div><b>${esc(ME.displayName||ME.email)}</b><small>${esc(ME.email||"")}</small><small id="sync" class="sync">${syncText()}</small></div><button class="btn sec" id="sout">Sign out</button></div>`}
+function avatar(cls){const n=esc((ME.displayName||ME.email||"?").trim()[0].toUpperCase());
+ return ME.photoURL?`<span class="${cls} av"><img src="${esc(ME.photoURL)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent='${n}'"></span>`:`<span class="${cls} av">${n}</span>`}
+function firstName(){return ((ME&&ME.displayName)||"").trim().split(/\s+/)[0]}
 function accountSheet(){SND.tap();
- const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="in" style="text-align:left"><div class="acct" style="margin-top:0"><span class="icbtn av" style="flex:none">${esc((ME.displayName||ME.email||"?").trim()[0].toUpperCase())}</span><div><b>${esc(ME.displayName||ME.email)}</b><small>${esc(ME.email||"")}</small><small id="sync" class="sync">${syncText()}</small></div></div>${ME.email===ADMIN?`<button class="btn" id="m-adm" style="margin-top:12px;background:var(--o);border-bottom-color:#c2410c">Admin: approve people</button>`:""}<button class="btn sec" id="m-out" style="margin-top:12px">Sign out</button><button class="btn sec" id="m-cl" style="margin-top:10px">Close</button></div>`;
+ const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="in" style="text-align:left"><div class="acct" style="margin-top:0">${avatar("icbtn")}<div><b>${esc(ME.displayName||ME.email)}</b><small>${esc(ME.email||"")}</small><small id="sync" class="sync">${syncText()}</small></div></div>${ME.email===ADMIN?`<button class="btn" id="m-adm" style="margin-top:12px;background:var(--o);border-bottom-color:#c2410c">Admin: approve people</button>`:""}<button class="btn sec" id="m-out" style="margin-top:12px">Sign out</button><button class="btn sec" id="m-cl" style="margin-top:10px">Close</button></div>`;
  document.body.appendChild(m);m.onclick=e=>{if(e.target===m)m.remove()};
  m.querySelector("#m-cl").onclick=()=>m.remove();
  if(m.querySelector("#m-adm"))m.querySelector("#m-adm").onclick=()=>{m.remove();show("admin")};
