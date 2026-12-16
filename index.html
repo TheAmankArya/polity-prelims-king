@@ -156,7 +156,7 @@ details summary{cursor:pointer;font-weight:900;color:var(--b);min-height:40px;di
 .modal p{color:var(--mute);font-weight:700;margin:0 0 18px}
 .modal .art{width:96px;height:96px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:var(--ys);color:var(--y)}
 .modal .art svg{width:56px;height:56px}
-.toast{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:14px;font-weight:900;font-size:15px;z-index:70;display:flex;align-items:center;gap:8px;animation:drop .3s;max-width:92vw}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);pointer-events:none;background:var(--ink);color:var(--card);padding:10px 16px;border-radius:14px;font-weight:900;font-size:15px;z-index:70;display:flex;align-items:center;gap:8px;animation:rise .3s;max-width:92vw}@keyframes rise{from{transform:translate(-50%,20px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 @keyframes drop{from{transform:translate(-50%,-20px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 .xpfly{position:fixed;z-index:65;font-weight:900;color:var(--y);font-size:22px;pointer-events:none;animation:fly 1s forwards;text-shadow:0 1px 0 #0003}
 @keyframes fly{from{transform:translateY(0);opacity:1}to{transform:translateY(-60px);opacity:0}}
