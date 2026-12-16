@@ -287,7 +287,10 @@ function record(id,sel){
 }
 const mistakes=(sc)=>BANK.filter(q=>S.att[q.id]&&S.att[q.id].mis&&(!sc||sc==="all"||chOf(q)===sc)).sort((x,y)=>S.att[y.id].wt-S.att[x.id].wt);
 
-function applyTheme(){const r=document.documentElement;if(S.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme)}
+const phoneDark=()=>!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+function applyTheme(){const r=document.documentElement;let t=S.theme;if(t!=="dark"&&t!=="light"){try{t=localStorage.getItem("pq-theme")||"auto"}catch(e){t="auto"}}
+ if(t==="auto")r.removeAttribute("data-theme");else{r.setAttribute("data-theme",t);try{localStorage.setItem("pq-theme",t)}catch(e){}}}
+const isDark=()=>{const t=document.documentElement.getAttribute("data-theme");return t?t==="dark":phoneDark()};
 applyTheme();
 /* ======== UI helpers ======== */
 function toast(icon,t){document.querySelectorAll(".toast").forEach(e=>e.remove());const d=document.createElement("div");d.className="toast";d.innerHTML=`<span style="width:20px;height:20px;display:inline-grid;color:var(--y)">${icon}</span>${esc(t)}`;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
@@ -310,9 +313,9 @@ function render(){window.scrollTo(0,0);stopTimer();if(CLOUD&&!ME)return;if(S.vie
 window.addEventListener("popstate",()=>{if(CLOUD&&!ME)return;if(S.cur&&S.cur.kind==="test"){history.pushState({},"");return}if(S.cur){S.paused=S.cur;S.cur=null}S.view="home";save();render()});
 
 /* ======== HOME ======== */
-function topBar(){return `<div class="top"><span class="pill" title="Day streak" style="color:var(--o)">${I.fire}${dayStreak()}</span><span class="pill" title="XP" style="color:var(--y)">${I.bolt}${S.xp} XP</span><span class="sp"></span><button class="icbtn" id="thm" aria-label="Theme: ${S.theme==="auto"?"same as phone":S.theme}">${S.theme==="dark"?I.moon:S.theme==="light"?I.sun:I.auto}</button><button class="icbtn" id="snd" aria-label="${S.sound?"Turn sound off":"Turn sound on"}">${S.sound?I.son:I.soff}</button>${CLOUD&&ME&&ME.email===ADMIN?`<button class="icbtn adm" id="adm" aria-label="Admin">${I.shield}</button>`:""}${CLOUD&&ME?`<button class="avbtn" id="acc" aria-label="Your profile">${avatar("icbtn")}</button>`:""}</div>`}
+function topBar(){return `<div class="top"><span class="pill" title="Day streak" style="color:var(--o)">${I.fire}${dayStreak()}</span><span class="pill" title="XP" style="color:var(--y)">${I.bolt}${S.xp} XP</span><span class="sp"></span><button class="icbtn" id="thm" aria-label="${isDark()?"Switch to light mode":"Switch to dark mode"}">${isDark()?I.moon:I.sun}</button><button class="icbtn" id="snd" aria-label="${S.sound?"Turn sound off":"Turn sound on"}">${S.sound?I.son:I.soff}</button>${CLOUD&&ME&&ME.email===ADMIN?`<button class="icbtn adm" id="adm" aria-label="Admin">${I.shield}</button>`:""}${CLOUD&&ME?`<button class="avbtn" id="acc" aria-label="Your profile">${avatar("icbtn")}</button>`:""}</div>`}
 function bindTop(again){
- $("#thm").onclick=()=>{S.theme=S.theme==="auto"?"dark":S.theme==="dark"?"light":"auto";applyTheme();save();SND.tap();toast(S.theme==="dark"?I.moon:S.theme==="light"?I.sun:I.auto,S.theme==="dark"?"Dark mode":S.theme==="light"?"Light mode":"Same as your phone");again()};
+ $("#thm").onclick=()=>{S.theme=isDark()?"light":"dark";applyTheme();save();SND.tap();toast(S.theme==="dark"?I.moon:I.sun,S.theme==="dark"?"Dark mode":"Light mode");again()};
  $("#snd").onclick=()=>{S.sound=!S.sound;save();if(S.sound)SND.tap();again()};
 }
 function chStats(id){const qs=BANK.filter(q=>chOf(q)===id),done=qs.filter(q=>S.att[q.id]).length,ok=qs.filter(q=>S.att[q.id]&&S.att[q.id].ok).length;return{n:qs.length,done,ok,pct:qs.length?Math.round(done/qs.length*100):0}}
